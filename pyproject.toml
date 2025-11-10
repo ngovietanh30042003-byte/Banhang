@@ -1,0 +1,34 @@
+[tool.ruff]
+# Giữ các cấu hình cấp cao như `line-length` ở đây.
+line-length = 88 
+exclude = [
+    ".git",
+    "__pycache__",
+    "docs",
+    "venv",
+    ".venv",
+]
+
+# Chuyển các cấu hình Linter (select, ignore) vào bảng 'lint'
+[tool.ruff.lint]
+select = [
+    "E", 
+    "F", 
+    "I", 
+    "B",
+    "UP",
+]
+
+# Thêm B008 vào ignore list
+ignore = [
+    "E501", # Thường bỏ qua nếu đã dùng formatter
+    "B008", # Bỏ qua lỗi Bugbear xung đột với FastAPI Depends
+]
+
+# Chuyển cấu hình isort vào bảng 'lint.isort'
+[tool.ruff.lint.isort]
+known-first-party = ["fastapitools10"] 
+
+# Chuyển cấu hình pydocstyle vào bảng 'lint.pydocstyle'
+# [tool.ruff.lint.pydocstyle]
+# convention = "google"

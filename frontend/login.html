@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập</title>
+    <link rel="stylesheet" href="/static/css/style.css"> 
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <a href="/static/index.html" class="logo">FastAPI Shop</a>
+            <nav>
+                <a href="/static/register.html">Đăng Ký</a>
+                <a href="/static/cart.html">Giỏ Hàng</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <form id="login-form" class="auth-form">
+            <h1>Đăng Nhập</h1>
+            <div class="form-group">
+                <label for="username">Tên người dùng / Email:</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Mật khẩu:</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="btn-primary">Đăng Nhập</button>
+            <p class="message" id="login-message"></p>
+            <p class="mt-3" style="text-align: center; margin-top: 15px;">
+                Chưa có tài khoản? <a href="/static/register.html">Đăng Ký ngay</a>
+            </p>
+        </form>
+    </main>
+    
+    <script type="module" src="/static/js/auth.js"></script>
+</body>
+</html>

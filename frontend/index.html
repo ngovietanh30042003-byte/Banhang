@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Web UI - Shop & Cart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Thiết lập màu sắc và phông chữ mặc định */
+        :root {
+            --primary: #3b82f6; /* Blue 500 */
+            --secondary: #10b981; /* Emerald 500 */
+            --danger: #ef4444; /* Red 500 */
+            --bg-light: #f3f4f6; /* Gray 100 */
+            --card-bg: #ffffff;
+        }
+
+        /* Hiệu ứng bo viền, đổ bóng và hover cho tất cả các phần tử */
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Nút nhấn */
+        .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb; /* Blue 600 */
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626; /* Red 600 */
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #059669; /* Emerald 600 */
+            transform: translateY(-1px);
+        }
+
+        /* Input */
+        .input-field {
+            border: 1px solid #d1d5db; /* Gray 300 */
+            border-radius: 6px;
+            padding: 10px;
+            width: 100%;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+            outline: none;
+        }
+
+        /* Danh sách sản phẩm */
+        .product-item {
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .product-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+
+    <div class="max-w-7xl mx-auto space-y-8">
+        <header class="text-center pb-6">
+            <h1 class="text-4xl font-extrabold text-gray-800">🚀 FastAPI Shop</h1>
+            <p class="text-gray-500">Giao diện người dùng cho hệ thống FastAPI</p>
+        </header>
+
+        <div id="status-message" class="card bg-yellow-100 border border-yellow-300 p-4 text-sm text-yellow-700 font-medium hidden"></div>
+
+        <div id="auth-section" class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <div id="register-container" class="card p-6 bg-white">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">🔑 Đăng Ký</h2>
+                <form id="register-form" class="space-y-4">
+                    <input type="text" id="reg-username" placeholder="Tên đăng nhập" class="input-field" required>
+                    <input type="email" id="reg-email" placeholder="Email" class="input-field" required>
+                    <input type="password" id="reg-password" placeholder="Mật khẩu" class="input-field" required>
+                    <button type="submit" class="btn btn-primary w-full">Đăng Ký</button>
+                </form>
+            </div>
+
+            <div id="login-container" class="card p-6 bg-white">
+                <h2 id="login-heading" class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">🚪 Đăng Nhập</h2>
+                
+                <form id="login-form" class="space-y-4">
+                    <input type="text" id="log-username" placeholder="Tên đăng nhập" class="input-field" required>
+                    <input type="password" id="log-password" placeholder="Mật khẩu" class="input-field" required>
+                    <button type="submit" class="btn btn-primary w-full">Đăng Nhập</button>
+                </form>
+
+                <div id="auth-info" class="mt-4 p-4 bg-green-50 rounded-lg text-sm hidden space-y-3">
+                    <p class="font-semibold text-green-700">✅ Đã đăng nhập!</p>
+                    <p class="text-xs text-green-600">Token (Lưu trong LocalStorage)</p>
+                    <button onclick="logout()" class="btn btn-danger w-full mt-2">Đăng Xuất</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="col-span-1">
+                <div class="card p-6 bg-white">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">🛍️ Thêm Sản Phẩm Mới</h2>
+                    <form id="create-product-form" class="space-y-4">
+                        <input type="text" id="prod-name" placeholder="Tên sản phẩm" class="input-field" required>
+                        <textarea id="prod-description" placeholder="Mô tả" class="input-field" rows="3"></textarea>
+                        <input type="number" step="0.01" id="prod-price" placeholder="Giá" class="input-field" required>
+                        <button type="submit" class="btn btn-secondary w-full">Tạo Sản Phẩm</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-span-1">
+                <div class="card p-6 bg-white">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">📦 Danh Sách Sản Phẩm</h2>
+                    <button onclick="fetchProducts()" class="btn btn-primary mb-4 w-full">Tải Sản Phẩm</button>
+                    <div id="product-list" class="divide-y divide-gray-200 border border-gray-200 rounded-lg">
+                        <div class="product-item text-center text-gray-500">Hãy nhấn "Tải Sản Phẩm"</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-span-1">
+                <div class="card p-6 bg-white">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">🛒 Giỏ Hàng</h2>
+                    <div id="cart-list" class="divide-y divide-gray-200 border border-gray-200 rounded-lg min-h-[100px]">
+                        <div class="product-item text-center text-gray-500">Giỏ hàng trống.</div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
+                        <span class="text-lg font-bold text-gray-800">Tổng cộng:</span>
+                        <span id="cart-total" class="text-xl font-extrabold text-primary">$0.00</span>
+                    </div>
+                    <button onclick="checkout()" class="btn btn-secondary w-full mt-4">Thanh Toán</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8000"; // Thay đổi nếu API chạy ở cổng khác
+        let ACCESS_TOKEN = localStorage.getItem('access_token');
+        const statusMessage = document.getElementById('status-message');
+        const productList = document.getElementById('product-list');
+        const cartList = document.getElementById('cart-list');
+        const cartTotalDisplay = document.getElementById('cart-total');
+
+        // Giỏ hàng được lưu trữ trong JavaScript (phiên bản đơn giản)
+        let cart = JSON.parse(localStorage.getItem('cart')) || []; 
+
+        // Hiển thị thông báo trạng thái
+        function showStatus(message, isError = false) {
+            statusMessage.textContent = message;
+            statusMessage.className = 'card p-4 text-sm font-medium';
+            if (isError) {
+                statusMessage.classList.add('bg-red-100', 'text-red-700', 'border-red-300');
+            } else {
+                statusMessage.classList.add('bg-green-100', 'text-green-700', 'border-green-300');
+            }
+            statusMessage.classList.remove('hidden');
+            setTimeout(() => statusMessage.classList.add('hidden'), 5000);
+        }
+
+        // Cập nhật giao diện Đăng nhập/Đăng ký
+        function updateAuthUI() {
+            const authInfo = document.getElementById('auth-info');
+            const loginForm = document.getElementById('login-form');
+            const registerContainer = document.getElementById('register-container');
+            const loginHeading = document.getElementById('login-heading');
+
+            if (ACCESS_TOKEN) {
+                authInfo.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                registerContainer.classList.add('hidden');
+                loginHeading.textContent = '👤 Thông tin Người dùng';
+            } else {
+                authInfo.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                registerContainer.classList.remove('hidden');
+                loginHeading.textContent = '🚪 Đăng Nhập';
+            }
+        }
+        updateAuthUI();
+
+        // ------------------------- Xử lý Đăng Xuất -------------------------
+        function logout() {
+            ACCESS_TOKEN = null;
+            localStorage.removeItem('access_token');
+            showStatus('Đã đăng xuất thành công.', false);
+            updateAuthUI();
+            fetchProducts(); // Tải lại sản phẩm (có thể không cần auth)
+        }
+
+        // ------------------------- Xử lý Đăng Ký -------------------------
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password }),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus(`Đăng ký thành công! User: ${data.user}. Bây giờ bạn có thể đăng nhập.`, false);
+                    e.target.reset();
+                } else {
+                    showStatus(`Lỗi Đăng Ký: ${data.detail || data.msg}`, true);
+                }
+            } catch (error) {
+                showStatus(`Lỗi kết nối: ${error.message}`, true);
+            }
+        });
+
+        // ------------------------- Xử lý Đăng Nhập -------------------------
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('log-username').value;
+            const password = document.getElementById('log-password').value;
+
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('password', password);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData.toString(),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    ACCESS_TOKEN = data.access_token;
+                    localStorage.setItem('access_token', ACCESS_TOKEN);
+                    updateAuthUI();
+                    showStatus('Đăng nhập thành công! Token đã được lưu.', false);
+                    e.target.reset();
+                } else {
+                    showStatus(`Lỗi Đăng Nhập: ${data.detail}`, true);
+                }
+            } catch (error) {
+                showStatus(`Lỗi kết nối: ${error.message}`, true);
+            }
+        });
+
+
+        // ------------------------- Xử lý Tạo Sản Phẩm -------------------------
+        document.getElementById('create-product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!ACCESS_TOKEN) {
+                showStatus('Vui lòng đăng nhập để tạo sản phẩm.', true);
+                return;
+            }
+
+            const name = document.getElementById('prod-name').value;
+            const description = document.getElementById('prod-description').value;
+            const price = parseFloat(document.getElementById('prod-price').value);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${ACCESS_TOKEN}`
+                    },
+                    body: JSON.stringify({ name, description, price }),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus(`Tạo sản phẩm thành công: ${data.name}`, false);
+                    e.target.reset();
+                    fetchProducts(); // Tải lại danh sách sau khi tạo
+                } else {
+                    showStatus(`Lỗi Tạo Sản Phẩm: ${data.detail || data.msg}. Có thể bạn không có quyền.`, true);
+                }
+            } catch (error) {
+                showStatus(`Lỗi kết nối: ${error.message}`, true);
+            }
+        });
+
+
+        // ------------------------- Xử lý Tải Sản Phẩm -------------------------
+        async function fetchProducts() {
+            productList.innerHTML = '<div class="product-item text-center text-gray-500">Đang tải...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': ACCESS_TOKEN ? `Bearer ${ACCESS_TOKEN}` : ''
+                    }
+                });
+
+                const products = await response.json();
+
+                if (response.ok) {
+                    productList.innerHTML = ''; // Xóa thông báo "Đang tải"
+                    if (products.length === 0) {
+                        productList.innerHTML = '<div class="product-item text-center text-gray-500">Chưa có sản phẩm nào.</div>';
+                        return;
+                    }
+
+                    products.forEach(product => {
+                        const item = document.createElement('div');
+                        item.className = 'product-item card hover:bg-gray-50 flex justify-between items-center space-x-4';
+                        item.innerHTML = `
+                            <div class="flex-grow">
+                                <p class="font-bold text-gray-800">${product.name}</p>
+                                <p class="text-sm text-gray-500">${product.description || 'Không có mô tả'}</p>
+                                <span class="font-extrabold text-lg text-secondary">$${product.price.toFixed(2)}</span>
+                            </div>
+                            <button onclick="addToCart({id: ${product.id}, name: '${product.name}', price: ${product.price}})" 
+                                class="btn bg-secondary text-sm px-3 py-1 hover:bg-emerald-600">
+                                + Giỏ hàng
+                            </button>
+                        `;
+                        productList.appendChild(item);
+                    });
+
+                } else {
+                    productList.innerHTML = `<div class="product-item text-center text-red-500">Lỗi: ${products.detail || 'Không thể tải sản phẩm.'}</div>`;
+                    showStatus(`Lỗi Tải Sản Phẩm: ${products.detail || products.msg}`, true);
+                }
+            } catch (error) {
+                productList.innerHTML = `<div class="product-item text-center text-red-500">Lỗi kết nối API.</div>`;
+                showStatus(`Lỗi kết nối: ${error.message}. Đảm bảo Backend đang chạy.`, true);
+            }
+        }
+        
+        // Tải sản phẩm lần đầu khi load trang
+        fetchProducts(); 
+        
+        // ------------------------- Xử lý Giỏ Hàng -------------------------
+        
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function renderCart() {
+            cartList.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartList.innerHTML = '<div class="product-item text-center text-gray-500">Giỏ hàng trống.</div>';
+                cartTotalDisplay.textContent = `$0.00`;
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                total += item.price * item.quantity;
+                const itemEl = document.createElement('div');
+                itemEl.className = 'product-item flex justify-between items-center';
+                itemEl.innerHTML = `
+                    <div>
+                        <p class="font-semibold text-gray-800">${item.name}</p>
+                        <p class="text-sm text-gray-500">Số lượng: <span class="font-bold text-primary">${item.quantity}</span></p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-bold text-md text-primary">$${(item.price * item.quantity).toFixed(2)}</span>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700 text-sm font-bold">Xóa</button>
+                    </div>
+                `;
+                cartList.appendChild(itemEl);
+            });
+            
+            cartTotalDisplay.textContent = `$${total.toFixed(2)}`;
+            saveCart();
+        }
+
+        function addToCart(product) {
+            const existingItem = cart.find(item => item.id === product.id);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            showStatus(`Đã thêm **${product.name}** vào giỏ hàng!`, false);
+            renderCart();
+        }
+        
+        function removeFromCart(index) {
+            const removedItem = cart[index];
+            cart.splice(index, 1);
+            showStatus(`Đã xóa **${removedItem.name}** khỏi giỏ hàng.`, true);
+            renderCart();
+        }
+        
+        function checkout() {
+            if (cart.length === 0) {
+                showStatus('Giỏ hàng trống, không thể thanh toán.', true);
+                return;
+            }
+            // Ở đây bạn sẽ gọi API thanh toán (chưa có trong FastAPI Backend)
+            showStatus(`Đã thanh toán tổng cộng **$${parseFloat(cartTotalDisplay.textContent.replace('$', '')).toFixed(2)}**! (Chức năng API cần được triển khai)`, false);
+            
+            // Xóa giỏ hàng sau khi thanh toán
+            cart = [];
+            renderCart();
+        }
+        
+        // Hiển thị giỏ hàng khi load trang
+        renderCart(); 
+    </script>
+</body>
+</html>

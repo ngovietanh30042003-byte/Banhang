@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng Của Bạn</title>
+    <link rel="stylesheet" href="/static/css/style.css"> 
+    <link rel="stylesheet" href="/static/css/product.css"> 
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <a href="/static/index.html" class="logo">FastAPI Shop</a>
+            <nav>
+                <a href="/static/index.html">Trang Chủ</a>
+                <a href="/static/profile.html" id="profile-link" style="display:none;">Cá Nhân</a>
+                <a href="/static/admin-add-product.html" id="admin-link" style="display:none;">Admin</a>
+                <a href="/static/login.html" id="auth-link">Đăng Nhập</a>
+                <button id="logout-button" class="btn-secondary" style="display:none;">Đăng Xuất</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>🛒 Giỏ Hàng Của Bạn</h1>
+        
+        <div id="cart-content">
+            </div>
+
+        <div id="cart-summary" class="cart-summary" style="display:none;">
+            <h2>Tóm Tắt Đơn Hàng</h2>
+            <p>Tổng số lượng: <span id="total-quantity">0</span> sản phẩm</p>
+            <p class="total-amount">Tổng tiền: <span id="total-amount">0 VND</span></p>
+            <button id="checkout-button" class="btn-primary">Tiến Hành Thanh Toán</button>
+        </div>
+
+        <p id="empty-cart-message">Giỏ hàng của bạn đang trống.</p>
+    </main>
+
+    <script type="module" src="/static/js/auth.js"></script> 
+    <script type="module" src="/static/js/cart.js"></script> 
+</body>
+</html>

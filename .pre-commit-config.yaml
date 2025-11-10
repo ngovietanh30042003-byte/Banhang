@@ -1,0 +1,12 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Thay đổi 'rev' thành phiên bản Ruff mới nhất bạn muốn sử dụng
+    rev: v0.1.15 
+    hooks:
+      # Hook 1: Kiểm tra Linter (Ruff Check)
+      - id: ruff
+        # Tùy chọn: Thêm --fix để tự động sửa các lỗi có thể sửa được trước khi commit
+        # args: ["--fix"] 
+
+      # Hook 2: Kiểm tra Formatter (Ruff Format)
+      - id: ruff-format

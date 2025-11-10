@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông Tin Cá Nhân</title>
+    <link rel="stylesheet" href="/static/css/style.css"> 
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <a href="/static/index.html" class="logo">FastAPI Shop</a>
+            <nav>
+                <a href="/static/index.html">Trang Chủ</a>
+                <a href="/static/cart.html">Giỏ Hàng</a>
+                <a href="/static/admin-add-product.html" id="admin-link" style="display:none;">Admin</a>
+                <button id="logout-button" class="btn-secondary">Đăng Xuất</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Thông Tin Tài Khoản</h1>
+        <div id="profile-info" class="profile-card">
+            <p id="profile-message">Đang tải dữ liệu...</p>
+        </div>
+    </main>
+
+    <script type="module" src="/static/js/auth.js"></script> 
+    <script type="module" src="/static/js/profile.js"></script> 
+</body>
+</html>
